@@ -46,20 +46,11 @@ export default function AddToCartButton({ productId, title, price, stock, image,
 
         toast.success(`${title} added to cart!`);
       }}
-      className={`inline-block rounded-full px-6 py-3 font-semibold text-white ${
+      className={`inline-flex min-h-12 items-center justify-center px-6 text-xs font-semibold uppercase tracking-[0.12em] text-white ${
         isUnavailable
           ? 'bg-slate-400 opacity-40 cursor-not-allowed'
-          : 'bg-foreground hover:bg-black transition-colors'
+          : 'bg-foreground hover:bg-foreground/85'
       }`}
-      style={
-        isUnavailable
-          ? {
-              animation: 'none',
-              transition: 'none',
-              transform: 'none',
-            }
-          : undefined
-      }
     >
       {availableStock === undefined
         ? 'Stock unavailable'

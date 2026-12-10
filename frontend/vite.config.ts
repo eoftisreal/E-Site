@@ -44,8 +44,8 @@ export default defineConfig(({ mode }) => {
             name: 'Kapda Kraft',
             short_name: 'Kapda Kraft',
             description: 'Discover the Art of Style',
-            theme_color: '#111111',
-            background_color: '#F4F2F0',
+            theme_color: '#f8f7f3',
+            background_color: '#f8f7f3',
             display: 'standalone',
             icons: [
               {
@@ -124,7 +124,6 @@ export default defineConfig(({ mode }) => {
           'ui-markdown': ['react-markdown', 'remark-gfm', 'rehype-raw'],
 
           // Heavy libraries
-          'lib-three': ['three'],
           'lib-excel': ['write-excel-file/browser'],
           'lib-canvas': ['html2canvas'],
           'lib-editor': ['react-quill-new'],

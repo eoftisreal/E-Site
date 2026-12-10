@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { fetchWithAuth } from '@/lib/apiClient';
 import { getAuthToken } from '@/lib/storage';
@@ -38,16 +38,25 @@ function OrderTrackingContent() {
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState('');
   const [paymentDoneLoading, setPaymentDoneLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   async function fetchOrder() {
-    if (!id) return;
+    if (!id) {
+      setErrorMessage('This order link is invalid.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetchWithAuth(`${apiBase}/orders/${id}`);
-      if (res.ok) {
-        setOrder(await res.json());
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error?.message || data?.message || 'Unable to load this order.');
       }
-    } catch {
-      // Handle error
+      setOrder(await res.json());
+      setErrorMessage('');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to load this order.');
     } finally {
       setLoading(false);
     }
@@ -57,17 +66,25 @@ function OrderTrackingContent() {
     fetchOrder();
   }, [id]);
 
+  useEffect(() => {
+    return () => {
+      if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
+    };
+  }, [screenshotPreview]);
+
   async function generateQr() {
     try {
       const res = await fetchWithAuth(`${apiBase}/orders/${id}/generate-qr`, {
         method: 'POST',
       });
-      if (res.ok) {
-        const data = await res.json();
-        setQrSettings(data);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error?.message || data?.message || 'Unable to prepare payment.');
       }
-    } catch (e) {
-      console.error('Failed to generate QR', e);
+      setQrSettings(await res.json());
+      setErrorMessage('');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to prepare payment.');
     }
   }
 
@@ -109,8 +126,11 @@ function OrderTrackingContent() {
           .then(res => {
              if (res.ok) {
                fetchOrder();
+             } else {
+               setErrorMessage('The order could not be cancelled after the payment code expired. Please contact support.');
              }
-          });
+          })
+          .catch(() => setErrorMessage('The order could not be cancelled after the payment code expired. Please contact support.'));
       }
     }, 1000);
 
@@ -119,6 +139,7 @@ function OrderTrackingContent() {
 
   const handlePaymentDone = async () => {
     setPaymentDoneLoading(true);
+    setErrorMessage('');
     try {
       let finalScreenshotUrl = screenshotUrl;
 
@@ -140,13 +161,14 @@ function OrderTrackingContent() {
         });
 
         if (!uploadRes.ok) {
-          const errData = await uploadRes.json();
-          alert(`Image upload failed: ${(errData.error?.message || errData.message)}`);
-          setPaymentDoneLoading(false);
-          return;
+          const errData = await uploadRes.json().catch(() => null);
+          throw new Error(`Image upload failed: ${errData?.error?.message || errData?.message || 'Please try again.'}`);
         }
 
         const uploadData = await uploadRes.json();
+        if (typeof uploadData.url !== 'string' || !uploadData.url) {
+          throw new Error('Image upload did not return a usable image URL.');
+        }
         finalScreenshotUrl = uploadData.url;
         setScreenshotUrl(finalScreenshotUrl);
       }
@@ -158,13 +180,13 @@ function OrderTrackingContent() {
         },
         body: JSON.stringify({ utr, screenshotUrl: finalScreenshotUrl })
       });
-      if (res.ok) {
-        fetchOrder();
-      } else {
-        alert('Failed to submit payment details.');
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error?.message || data?.message || 'Failed to submit payment details.');
       }
-    } catch (e) {
-      alert('An error occurred.');
+      await fetchOrder();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'An error occurred while submitting payment details.');
     } finally {
       setPaymentDoneLoading(false);
     }
@@ -175,6 +197,7 @@ function OrderTrackingContent() {
       return;
     }
 
+    setErrorMessage('');
     try {
       const res = await fetchWithAuth(`${apiBase}/orders/${id}/cancel`, {
         method: 'POST',
@@ -182,11 +205,11 @@ function OrderTrackingContent() {
       if (res.ok) {
         fetchOrder();
       } else {
-        const errData = await res.json();
-        alert(`Failed to cancel order: ${(errData.error?.message || errData.message) || 'Unknown error'}`);
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error?.message || errData?.message || 'Failed to cancel order.');
       }
-    } catch (e) {
-      alert('An error occurred while cancelling the order.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'An error occurred while cancelling the order.');
     }
   };
 
@@ -200,7 +223,7 @@ function OrderTrackingContent() {
   };
 
   if (loading) {
-    return <p className="rounded-md bg-white p-6 border border-secondary-bg">Loading order...</p>;
+    return <p className="border border-border bg-white p-6 text-sm text-secondary-text" role="status">Loading order...</p>;
   }
 
 
@@ -246,7 +269,13 @@ function OrderTrackingContent() {
   };
 
   if (!order) {
-    return <p className="rounded-md bg-white p-6 border border-secondary-bg">Order not found.</p>;
+    return (
+      <div className="space-y-4 border border-border bg-white p-6">
+        <p className="text-sm text-secondary-text" role="alert">{errorMessage || 'Order not found.'}</p>
+        <button type="button" onClick={fetchOrder} className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground underline underline-offset-4">Try again</button>
+        <Link to="/orders" className="ml-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground underline underline-offset-4">View orders</Link>
+      </div>
+    );
   }
 
   const formatTime = (seconds: number) => {
@@ -261,27 +290,31 @@ function OrderTrackingContent() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-black">Track Order #{order._id.slice(-6)}</h1>
+    <div className="mx-auto max-w-5xl space-y-7">
+      <header>
+        <p className="eyebrow mb-3">Order tracking</p>
+        <h1 className="page-title">Order #{order._id.slice(-6)}</h1>
+      </header>
+      {errorMessage && <p className="border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{errorMessage}</p>}
 
       {order.status === 'pending_payment' && qrSettings && (
-        <div className="bg-white p-6 border border-secondary-bg rounded-md flex flex-col md:flex-row gap-8 items-center md:items-start">
+        <div className="flex flex-col items-center gap-8 border border-border bg-white p-5 sm:p-7 md:flex-row md:items-start">
           <div className="flex-1 space-y-4">
             <h2 className="text-xl font-bold">Complete Your Payment</h2>
             <p className="text-secondary-text">Scan the QR code with any UPI app (GPay, PhonePe, Paytm, etc.) to securely complete your payment. The amount is unique to this order for verification purposes.</p>
 
-            <div className="bg-slate-50 p-4 rounded-md border border-slate-200">
-              <p className="text-sm text-slate-500 mb-1">Exact Amount to Pay</p>
-              <p className="text-3xl font-black text-foreground">₹{order.uniquePaymentAmount?.toFixed(2)}</p>
-              <p className="text-xs text-red-500 mt-1 font-semibold">* Please do not modify this amount in your UPI app.</p>
+            <div className="border border-border bg-background p-4">
+              <p className="eyebrow mb-2">Exact amount to pay</p>
+              <p className="text-3xl font-medium text-foreground">₹{order.uniquePaymentAmount?.toFixed(2)}</p>
+              <p className="mt-2 text-xs text-secondary-text">Please pay this exact amount in your UPI app.</p>
             </div>
 
             {timeLeft > 0 ? (
-              <p className="text-sm font-medium text-orange-600">QR Code expires in: {formatTime(timeLeft)}</p>
+              <p className="text-sm font-medium text-secondary-text">QR code expires in: {formatTime(timeLeft)}</p>
             ) : (
               <div>
-                <p className="text-sm font-medium text-red-600 mb-2">QR Code has expired.</p>
-                <button onClick={generateQr} className="rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Generate New QR</button>
+                <p className="mb-2 text-sm font-medium text-secondary-text">QR code has expired.</p>
+                <button onClick={generateQr} className="min-h-10 bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-foreground/85">Generate new QR</button>
               </div>
             )}
 
@@ -332,17 +365,17 @@ function OrderTrackingContent() {
               </button>
             </div>
           </div>
-          <div className="shrink-0 bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center">
+          <div className="flex shrink-0 flex-col items-center border border-border bg-background p-4">
             {timeLeft > 0 ? (
-              <div className="bg-white p-2 rounded-lg mb-2">
+              <div className="mb-2 bg-white p-2">
                 <QRCodeSVG value={getUpiUrl()} size={200} />
               </div>
             ) : (
-              <div className="w-[200px] h-[200px] bg-slate-200 rounded-lg mb-2 flex items-center justify-center text-slate-500 text-sm">
+              <div className="mb-2 flex h-[200px] w-[200px] items-center justify-center bg-secondary-bg text-sm text-secondary-text">
                 Expired
               </div>
             )}
-            <p className="text-sm font-semibold">{qrSettings.payeeName}</p>
+            <p className="text-sm font-semibold text-foreground">{qrSettings.payeeName}</p>
             <p className="text-xs text-slate-500">{qrSettings.upiId}</p>
           </div>
         </div>
@@ -351,7 +384,7 @@ function OrderTrackingContent() {
 
       {renderProgressBar()}
       <div className="space-y-4">
-        <p className="rounded-md bg-white p-4 border border-secondary-bg">
+        <p className="border border-border bg-white p-4">
           Current status: <strong>{order.status.replace('_', ' ').toUpperCase()}</strong>
         </p>
 

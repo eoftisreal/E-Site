@@ -7,11 +7,16 @@ type ProductGridProps = {
 
 export default function ProductGrid({ products }: ProductGridProps) {
   if (products.length === 0) {
-    return <p className="col-span-full py-16 text-center text-secondary-text">No products found matching your criteria.</p>;
+    return (
+      <div className="col-span-full border-y border-border py-16 text-center" role="status">
+        <p className="font-heading text-2xl text-foreground">No pieces found</p>
+        <p className="mt-2 text-sm text-secondary-text">Try a different search or adjust your filters.</p>
+      </div>
+    );
   }
 
   return (
-    <div className="grid gap-6 grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard key={product._id} product={product} />
       ))}

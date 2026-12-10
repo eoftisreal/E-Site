@@ -6,7 +6,7 @@ import { parseJwt } from '@/lib/jwt';
 import { useCartStore } from '@/store/cart';
 import { useWishlistStore } from '@/store/wishlist';
 
-const linkClass = 'text-sm font-medium text-secondary-text hover:text-foreground transition-colors tracking-wide';
+const linkClass = 'text-xs font-medium text-secondary-text hover:text-foreground transition-colors tracking-[0.12em] uppercase';
 
 const iconButtonClass = `${linkClass} relative inline-flex h-8 w-8 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2`;
 const iconClass = 'h-5 w-5 md:h-6 md:w-6';
@@ -83,9 +83,9 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20 gap-2 sm:gap-4">
+        <div className="flex items-center justify-between h-16 md:h-[4.75rem] gap-2 sm:gap-4">
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center flex-1">
@@ -103,9 +103,9 @@ export default function Header() {
 
           <Link to="/" className="flex justify-center shrink-0 w-auto">
             <img
-              src="/logo.png"
+              src="/logo1.png"
               alt="Kapda Kraft"
-              className="h-8 md:h-10 w-auto object-contain mix-blend-multiply"
+              className="h-7 md:h-8 w-[132px] md:w-[176px] object-contain"
               loading="eager"
             />
           </Link>

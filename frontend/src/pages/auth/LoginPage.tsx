@@ -6,7 +6,7 @@ export default function LoginPage() {
     <>
       <SEO
         title="Log In"
-        description="Log in to your KapdaKraft account to view orders, manage your profile, and shop premium clothing."
+        description="Sign in to your Kapda Kraft account to view orders and manage your profile."
       />
       <LoginForm />
     </>

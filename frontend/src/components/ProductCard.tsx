@@ -5,17 +5,7 @@ import { ShoppingCart, X } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import toast from 'react-hot-toast';
 import { normalizeStock } from '@/lib/stock';
-import React, { useState } from 'react';
-
-// Helper function to generate a consistent color based on string content
-function stringToColor(str: string) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash % 360);
-  return `hsl(${hue}, 65%, 45%)`;
-}
+import React, { useEffect, useState } from 'react';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCartStore();
@@ -27,6 +17,15 @@ export default function ProductCard({ product }: { product: Product }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(product.sizes?.[0]);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(product.colors?.[0]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen]);
 
   const handleAddToCartClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -101,51 +100,48 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-md border border-secondary-bg bg-white transition hover:border-border relative">
-      <Link to={`/products/${product._id}`} className="absolute inset-0 z-0">
+    <article className="group relative flex flex-col overflow-hidden border border-border/70 bg-white transition-colors hover:border-foreground/40">
+      <Link to={`/products/${product._id}`} className="absolute inset-0 z-0 focus-visible:z-20">
         <span className="sr-only">View {product.title}</span>
       </Link>
 
-      <div className="relative aspect-square bg-secondary-bg overflow-hidden z-10 pointer-events-none">
+      <div className="pointer-events-none relative z-10 aspect-[4/5] overflow-hidden bg-secondary-bg">
         <div className="absolute top-2 right-2 z-20 pointer-events-auto">
           <WishlistButton productId={product._id} />
         </div>
         <img loading="lazy" decoding="async"
-          src={product.imageVariants?.[0]?.card || product.images?.[0] || 'https://placehold.co/600x600?text=No+Image'}
+          src={product.imageVariants?.[0]?.card || product.images?.[0] || '/logo.png'}
           srcSet={generateSrcSet(product.imageVariants?.[0])}
           sizes="(max-width: 1024px) 50vw, 25vw"
           alt={product.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {product.compareAtPrice && product.compareAtPrice > product.price ? (
-          <span className="absolute left-2 top-2 bg-white px-2 py-1 text-[10px] font-medium text-foreground z-10 border border-secondary-bg">Sale</span>
+          <span className="absolute left-2 top-2 z-10 border border-white/80 bg-white/95 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground">Sale</span>
         ) : null}
         {product.tags && product.tags.length > 0 && (
           <div className="absolute bottom-2 left-2 flex flex-wrap gap-1 z-10 pointer-events-auto">
             {product.tags.map((tag, idx) => (
-              <span key={idx} className="bg-white/90 text-foreground text-[10px] px-2 py-1 border border-secondary-bg uppercase tracking-widest">
+              <span key={idx} className="border border-white/80 bg-white/90 px-2 py-1 text-[9px] uppercase tracking-[0.12em] text-foreground">
                 {tag}
               </span>
             ))}
           </div>
         )}
       </div>
-      <div className="space-y-2 p-4 flex flex-col flex-grow bg-secondary-bg/20 z-10 pointer-events-none">
+      <div className="pointer-events-none z-10 flex flex-grow flex-col space-y-2 bg-white p-3 sm:p-4">
         <div className="flex flex-col items-start gap-1 flex-grow pointer-events-auto">
           <Link to={`/products/${product._id}`}>
-            <h3 className="line-clamp-2 text-sm font-medium text-foreground/90 tracking-normal capitalize hover:underline">{product.title}</h3>
+            <h3 className="line-clamp-2 text-sm font-medium tracking-normal text-foreground hover:underline">{product.title}</h3>
           </Link>
           {product.productType && (
-            <span
-              className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold text-white tracking-wider uppercase shadow-sm mt-1"
-              style={{ backgroundColor: stringToColor(product.productType) }}
-            >
+            <span className="mt-1 inline-flex shrink-0 items-center border border-border px-2 py-1 text-[9px] font-medium uppercase tracking-[0.12em] text-secondary-text">
               {product.productType}
             </span>
           )}
         </div>
 
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50 pointer-events-auto">
+        <div className="pointer-events-auto mt-auto flex items-center justify-between border-t border-border/70 pt-3">
           <div className="flex items-baseline gap-2">
             <span className="text-base font-medium text-foreground">₹{product.price}</span>
             {product.compareAtPrice && product.compareAtPrice > product.price ? <span className="text-xs text-secondary-text line-through">₹{product.compareAtPrice}</span> : null}
@@ -154,20 +150,11 @@ export default function ProductCard({ product }: { product: Product }) {
             type="button"
             onClick={handleAddToCartClick}
             disabled={isUnavailable}
-            className={`p-2 rounded-full text-white ${
+            className={`flex h-9 w-9 items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ${
               isUnavailable
-                ? 'bg-slate-400 opacity-40 cursor-not-allowed'
-                : 'hover:bg-black transition-colors'
+                ? 'cursor-not-allowed bg-slate-400 opacity-50'
+                : 'bg-foreground hover:bg-foreground/80'
             }`}
-            style={
-              isUnavailable
-                ? {
-                    animation: 'none',
-                    transition: 'none',
-                    transform: 'none',
-                  }
-                : { backgroundColor: '#e04136' }
-            }
             aria-label={isUnavailable ? 'Unavailable' : 'Add to cart'}
             title={isUnavailable ? 'Unavailable' : 'Add to cart'}
           >
@@ -186,18 +173,22 @@ export default function ProductCard({ product }: { product: Product }) {
           }}
         >
           <div
-            className="bg-background rounded-2xl w-full max-w-sm overflow-hidden shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`product-options-${product._id}`}
+            className="w-full max-w-sm overflow-hidden border border-border bg-background shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="font-heading font-bold text-lg text-foreground">Select Options</h3>
+              <h3 id={`product-options-${product._id}`} className="font-heading text-lg text-foreground">Select options</h3>
               <button
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   setIsModalOpen(false);
                 }}
-                className="p-1 hover:bg-slate-100 rounded-full transition-colors"
+                className="rounded-full p-1 hover:bg-secondary-bg"
+                aria-label="Close size and color options"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -290,6 +281,6 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
       )}
-    </div>
+    </article>
   );
 }

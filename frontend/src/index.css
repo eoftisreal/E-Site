@@ -1,15 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 @import "tailwindcss";
 
 :root {
-  --background: #F4F2F0;
-  --foreground: #111111;
-  --secondary-bg: #ECE8E4;
-  --secondary-text: #5F5F5F;
-  --border: #CFCAC5;
-  --accent: #DDD5CC;
-  --btn-bg: #111111;
+  --background: #f8f7f3;
+  --foreground: #1b1c19;
+  --secondary-bg: #efede7;
+  --secondary-text: #65655e;
+  --border: #dedbd3;
+  --accent: #d7d0c4;
+  --btn-bg: #1b1c19;
   --btn-text: #FFFFFF;
 
   /* Animation timings */
@@ -18,7 +16,6 @@
   --transition-slow: 300ms;
   --easing-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
   --easing-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --easing-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -31,8 +28,8 @@
   --color-btn-bg: var(--btn-bg);
   --color-btn-text: var(--btn-text);
 
-  --font-heading: "Cormorant Garamond", serif;
-  --font-body: "Inter", sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --animate-marquee: marquee 25s linear infinite;
   --animate-fade-in: fadeIn 0.4s ease-out;
@@ -52,20 +49,22 @@ html {
   scroll-padding-top: 4rem;
 }
 
-/* Default smooth transitions for all elements */
 * {
-  @apply transition-all;
+  box-sizing: border-box;
 }
 
-/* Prevent layout shift during transitions */
 body {
+  min-width: 320px;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  line-height: 1.5;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 
 /* ============================================================
@@ -246,37 +245,21 @@ h1, h2, h3, h4, h5, h6, .font-heading {
    SMOOTH INTERACTION STATES
    ============================================================ */
 
-/* Button smooth interactions */
 button, a[role="button"] {
-  @apply transition-all duration-200 ease-out;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 
-button:hover {
-  @apply translate-y-0.5;
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
 }
 
-button:active {
-  @apply translate-y-1;
-}
-
-/* Form input smooth focus */
 input, textarea, select {
-  @apply transition-all duration-200 ease-out;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  @apply outline-none ring-2 ring-offset-0;
-}
-
-input:focus {
-  @apply ring-foreground/20 border-foreground;
-}
-
-/* Link smooth transitions */
 a {
-  @apply transition-all duration-200;
+  transition: color 180ms ease;
 }
 
 a:hover {
@@ -459,4 +442,37 @@ a:hover {
 .prose h5,
 .prose h6 {
   @apply font-heading;
+}
+
+.eyebrow {
+  color: var(--secondary-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.page-title {
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.12;
+}
+
+.field-control {
+  min-height: 2.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background-color: #fff;
+  color: var(--foreground);
+}
+
+.field-control:focus {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 2px rgb(27 28 25 / 12%);
+  outline: none;
 }

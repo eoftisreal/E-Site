@@ -121,7 +121,7 @@ export default function Home() {
   }, [bannerCount]);
 
   return (
-    <div className="space-y-10 md:space-y-16 pb-10 md:pb-16">
+    <div className="space-y-14 pb-10 md:space-y-20 md:pb-16">
       <SEO
         title="Kapda Kraft - Premium Clothing & Accessories"
         description="Discover premium quality clothing and accessories at Kapda Kraft. Curated collections designed for the modern aesthetic. Shop the latest trends today."
@@ -130,7 +130,7 @@ export default function Home() {
       />
       {/* Hero Section */}
       <section
-        className="relative overflow-hidden aspect-[2/1] w-full flex items-end justify-center pb-8 sm:pb-12 md:pb-20 bg-secondary-bg"
+        className="relative flex min-h-[440px] w-full items-end overflow-hidden bg-secondary-bg sm:min-h-[500px] md:min-h-[600px]"
         onMouseEnter={() => isInteracting.current = true}
         onMouseLeave={() => isInteracting.current = false}
         onTouchStart={() => isInteracting.current = true}
@@ -153,33 +153,53 @@ export default function Home() {
             ))}
           </div>
         ) : (
-          <div className="absolute inset-0 z-0 bg-accent/30"></div>
+          <div
+            className="absolute inset-0 z-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 75% 35%, rgba(255,255,255,.82), transparent 34%), linear-gradient(125deg, #e6e1d7 0%, #f4f1ea 48%, #dcd5c9 100%)',
+            }}
+          />
         )}
 
-        {/* Fixed Overlay */}
-        <div className="relative z-10 text-center max-w-2xl px-2 sm:px-4 flex flex-col items-center pointer-events-none w-full">
-          {!hasBanners && (
-            <>
-              <h1 className="text-2xl sm:text-3xl md:text-6xl font-heading text-foreground mb-2 md:mb-6 leading-tight">
-                Discover the Art of Style
-              </h1>
-              <p className="text-[10px] sm:text-xs md:text-base text-secondary-text mb-4 md:mb-8 max-w-md mx-auto px-4">
-                Explore our latest collection of curated pieces designed for the modern aesthetic.
-              </p>
-            </>
-          )}
+        <div className={`absolute inset-0 z-[1] ${hasBanners ? 'bg-gradient-to-t from-black/65 via-black/10 to-black/5' : 'bg-gradient-to-t from-black/5 to-transparent'}`} />
+        <div className={`relative z-10 w-full px-6 pb-10 sm:px-10 sm:pb-12 md:px-16 md:pb-16 ${hasBanners ? 'text-white' : 'text-foreground'}`}>
+          <div className="max-w-2xl">
+            <p className={`eyebrow mb-4 ${hasBanners ? 'text-white/85' : ''}`}>Kapda Kraft · The collection</p>
+            <h1 className="mb-4 max-w-xl text-4xl leading-[1.02] sm:text-5xl md:text-7xl">
+              Everyday pieces,<br className="hidden sm:block" /> thoughtfully chosen.
+            </h1>
+            <p className={`mb-7 max-w-md text-sm leading-6 sm:text-base ${hasBanners ? 'text-white/85' : 'text-secondary-text'}`}>
+              Find the pieces that feel like you, made for the moments that make up every day.
+            </p>
+            <Link
+              to="/products"
+              className={`pointer-events-auto inline-flex min-h-12 items-center justify-center px-6 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                hasBanners
+                  ? 'border border-white bg-white text-foreground hover:bg-transparent hover:text-white'
+                  : 'bg-foreground text-white hover:bg-foreground/85'
+              }`}
+            >
+              Shop the collection
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* Category Grid Section */}
-      <section className="px-4 md:px-8 max-w-[1600px] mx-auto">
-        <h2 className="mb-6 md:mb-8 text-xl md:text-2xl font-heading text-center">Shop by Category</h2>
-        <div className="grid gap-4 md:gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {categories.length > 0 && <section className="mx-auto max-w-[1600px]">
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow mb-2">Explore</p>
+            <h2 className="section-title">Shop by category</h2>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
           {categories.map((category) => (
             <Link
               key={category._id}
               to={`/products?category=${encodeURIComponent(category.name)}`}
-              className="group relative overflow-hidden rounded-md border border-secondary-bg aspect-square flex flex-col justify-end bg-white"
+              className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden bg-secondary-bg"
             >
               {category.image ? (
                 <>
@@ -202,22 +222,22 @@ export default function Home() {
               )}
             </Link>
           ))}
-          {categories.length === 0 && (
-            <p className="col-span-full text-center text-secondary-text">No collections available at the moment.</p>
-          )}
         </div>
-      </section>
+      </section>}
 
       {/* Featured Products Section */}
       {featuredProducts.length > 0 && (
-        <section className="px-4 md:px-8 max-w-[1600px] mx-auto">
-          <div className="flex justify-between items-end mb-6 md:mb-8">
-            <h2 className="text-xl md:text-2xl font-heading">Featured Pieces</h2>
-            <Link to="/products" className="text-xs md:text-sm border-b border-foreground pb-0.5 md:pb-1 hover:text-secondary-text hover:border-secondary-text transition-colors">
-              View All
+        <section className="mx-auto max-w-[1600px]">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow mb-2">Selected for you</p>
+              <h2 className="section-title">Featured pieces</h2>
+            </div>
+            <Link to="/products" className="border-b border-foreground pb-1 text-xs font-medium uppercase tracking-[0.12em] hover:text-secondary-text hover:border-secondary-text">
+              View all
             </Link>
           </div>
-          <div className="grid gap-4 md:gap-6 grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {featuredProducts.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}

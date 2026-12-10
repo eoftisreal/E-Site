@@ -1,4 +1,5 @@
 import SEO from '@/components/SEO';
+import { Link } from 'react-router-dom';
 
 export default function FaqPage() {
   return (
@@ -9,20 +10,21 @@ export default function FaqPage() {
         url="https://kapdakraft.live/faq"
         canonical="https://kapdakraft.live/faq"
       />
-      <h1 className="text-3xl font-black">Frequently Asked Questions</h1>
+      <p className="eyebrow mb-3">A little clarity</p>
+      <h1 className="page-title">Frequently asked questions</h1>
 
-      <div className="space-y-4 rounded-md border border-secondary-bg bg-white p-6">
-        <section>
-          <h2 className="text-lg font-bold">How long does shipping take?</h2>
-          <p className="text-secondary-text mt-1">Delivery timelines vary by product and are shown on each product page.</p>
+      <div className="divide-y divide-border border-y border-border">
+        <section className="py-6">
+          <h2 className="text-xl">How long does delivery take?</h2>
+          <p className="mt-2 text-sm leading-6 text-secondary-text">Delivery timelines vary by product and are shown on each product page. See our <Link to="/shipping" className="text-foreground underline underline-offset-4">delivery information</Link> for more details.</p>
         </section>
-        <section>
-          <h2 className="text-lg font-bold">Can I track my order?</h2>
-          <p className="text-secondary-text mt-1">Yes. After checkout, you can track order status from your account orders page.</p>
+        <section className="py-6">
+          <h2 className="text-xl">Can I track my order?</h2>
+          <p className="mt-2 text-sm leading-6 text-secondary-text">You can check the latest order status from the Orders section of your account.</p>
         </section>
-        <section>
-          <h2 className="text-lg font-bold">How can I contact support?</h2>
-          <p className="text-secondary-text mt-1">Use the contact page and we will help with any order, product, or payment query.</p>
+        <section className="py-6">
+          <h2 className="text-xl">How can I contact support?</h2>
+          <p className="mt-2 text-sm leading-6 text-secondary-text">For help with an order, product, or payment, <Link to="/contact" className="text-foreground underline underline-offset-4">get in touch with us</Link>.</p>
         </section>
       </div>
     </div>

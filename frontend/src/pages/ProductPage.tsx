@@ -8,8 +8,9 @@ import BuyNowButton from '@/components/BuyNowButton';
 import { inventoryQueryOptions } from '@/lib/stock';
 import WishlistButton from '@/components/WishlistButton';
 import SEO from '@/components/SEO';
-import { X, Check } from 'lucide-react';
+import { X, Check, Truck } from 'lucide-react';
 import { getAuthToken } from '@/lib/storage';
+import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -17,7 +18,7 @@ import rehypeSanitize from 'rehype-sanitize';
 
 const apiBase = import.meta.env.VITE_API_URL || '/api';
 
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -54,6 +55,12 @@ export default function ProductDetailPage() {
       }
     }
   }, [product, activeImage, selectedSize, selectedColor]);
+
+  useEffect(() => {
+    return () => {
+      if (customImagePreview) URL.revokeObjectURL(customImagePreview);
+    };
+  }, [customImagePreview]);
 
   if (loading) {
     return (
@@ -136,13 +143,16 @@ export default function ProductDetailPage() {
         body: formData,
       });
       const data = await res.json();
-      if (res.ok) {
-        setCustomImageUrl(data.url);
-      } else {
-        alert((data.error?.message || data.message) || 'Image upload failed');
+      if (!res.ok) {
+        throw new Error((data.error?.message || data.message) || 'Image upload failed');
       }
-    } catch (err) {
-      alert('Upload failed due to network error');
+      if (typeof data.url !== 'string' || !data.url) {
+        throw new Error('Image upload did not return a usable image URL');
+      }
+      setCustomImageUrl(data.url);
+      toast.success('Your image is ready');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Upload failed due to a network error');
     } finally {
       setUploadingCustom(false);
     }
@@ -154,11 +164,11 @@ export default function ProductDetailPage() {
     setCustomImageUrl('');
   };
 
-  const gallery = product.images.length > 0 ? product.images : ['https://placehold.co/300x300?text=Preview'];
+  const gallery = product.images.length > 0 ? product.images : ['/logo.png'];
   const galleryThumbnails = product.imageVariants && product.imageVariants.length > 0 ? product.imageVariants.map((v: any, i: number) => v.thumbnail || product.images[i]) : gallery;
   const galleryProducts = product.imageVariants && product.imageVariants.length > 0 ? product.imageVariants.map((v: any, i: number) => v.product || product.images[i]) : gallery;
 
-  const currentImage = activeImage ? (galleryProducts[gallery.indexOf(activeImage)] || activeImage) : (galleryProducts[0] || gallery[0] || 'https://placehold.co/700x700?text=Art');
+  const currentImage = activeImage ? (galleryProducts[gallery.indexOf(activeImage)] || activeImage) : (galleryProducts[0] || gallery[0] || '/logo.png');
 
   return (
     <>
@@ -179,8 +189,19 @@ export default function ProductDetailPage() {
         product={productSchema}
         canonical={`https://kapdakraft.live/products/${id}`}
       />
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="space-y-4 overflow-hidden">
+        <nav aria-label="Breadcrumb" className="mb-7 text-xs text-secondary-text">
+          <Link to="/" className="hover:text-foreground">Home</Link>
+          <span className="mx-2" aria-hidden="true">/</span>
+          <Link to="/products" className="hover:text-foreground">Shop</Link>
+          {product.category && (
+            <>
+              <span className="mx-2" aria-hidden="true">/</span>
+              <Link to={`/products?category=${encodeURIComponent(product.category)}`} className="hover:text-foreground">{product.category}</Link>
+            </>
+          )}
+        </nav>
+        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] md:gap-12">
+          <div className="space-y-4 overflow-hidden">
         <img src={currentImage} srcSet={product.imageVariants && product.imageVariants[gallery.indexOf(activeImage || gallery[0])] ? (() => {
           const variant = product.imageVariants[gallery.indexOf(activeImage || gallery[0])];
           if (!variant || Object.keys(variant).length === 0) return undefined;
@@ -196,7 +217,7 @@ export default function ProductDetailPage() {
           else if (variant.product) parts.push(`${variant.product} 1600w`);
 
           return parts.length > 0 ? parts.join(', ') : undefined;
-        })() : undefined} sizes="(max-width: 768px) 100vw, 50vw" loading="eager" decoding="sync" fetchPriority="high" alt={product.title} className="aspect-square w-full rounded-md object-cover" />
+        })() : undefined} sizes="(max-width: 768px) 100vw, 50vw" loading="eager" decoding="sync" fetchPriority="high" alt={product.title} className="aspect-[4/5] w-full bg-secondary-bg object-cover" />
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
           {gallery.map((image, index) => (
             <img
@@ -205,35 +226,39 @@ export default function ProductDetailPage() {
               loading="lazy" decoding="async"
               alt={`${product.title} preview ${index + 1}`}
               onClick={() => setActiveImage(image)}
-              className={`aspect-square w-24 shrink-0 cursor-pointer rounded-lg object-cover border-2 transition-all ${activeImage === image ? 'border-foreground' : 'border-transparent hover:border-slate-300'}`}
+              className={`aspect-square w-20 shrink-0 cursor-pointer border-2 object-cover sm:w-24 ${activeImage === image ? 'border-foreground' : 'border-transparent hover:border-border'}`}
             />
           ))}
         </div>
       </div>
-      <div className="space-y-4">
-        <h1 className="text-3xl font-black">{product.title}</h1>
-        {product.artistName && <p className="text-slate-600">By {product.artistName}</p>}
+      <div className="space-y-5 md:sticky md:top-28">
+        <p className="eyebrow">{product.category || 'Kapda Kraft · Clothing'}</p>
+        <h1 className="text-4xl leading-tight sm:text-5xl">{product.title}</h1>
+        {product.artistName && <p className="text-sm text-secondary-text">By {product.artistName}</p>}
 
         {product.tags && product.tags.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-2">
             {product.tags.map((tag: string, idx: number) => (
-              <span key={idx} className="bg-foreground text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ">
+              <span key={idx} className="border border-border px-3 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-secondary-text">
                 {tag}
               </span>
             ))}
           </div>
         )}
-        <p className="text-2xl font-bold">₹{product.price}</p>
-        <div className="prose prose-sm prose-slate max-w-none prose-headings:font-heading prose-headings:font-bold prose-a:text-blue-600">
+        <p className="border-b border-border pb-5 text-2xl font-medium">₹{product.price}</p>
+        <div className="prose prose-sm max-w-none text-secondary-text prose-headings:font-heading prose-headings:font-medium prose-a:text-foreground">
           <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSanitize]}>
             {product.description}
           </ReactMarkdown>
         </div>
-        <p className="text-sm text-slate-500">Stock: {product.stock}</p>
+        <p className={`text-xs font-medium uppercase tracking-[0.12em] ${product.stock > 0 ? 'text-emerald-800' : 'text-secondary-text'}`}>
+          {product.stock > 0 ? 'In stock' : 'Currently unavailable'}
+        </p>
 
         {product.minDeliveryDays && product.maxDeliveryDays && (
-          <p className="text-sm font-medium text-foreground bg-secondary-bg px-3 py-2 rounded-md border border-border inline-block">
-            🚚 Deliver in {product.minDeliveryDays} to {product.maxDeliveryDays} days
+          <p className="inline-flex items-center gap-2 border border-border bg-white px-3 py-2 text-sm text-secondary-text">
+            <Truck size={16} aria-hidden="true" />
+            Delivery in {product.minDeliveryDays}–{product.maxDeliveryDays} days
           </p>
         )}
 
