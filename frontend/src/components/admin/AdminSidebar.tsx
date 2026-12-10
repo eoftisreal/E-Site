@@ -24,10 +24,11 @@ export default function AdminSidebar() {
   const location = useLocation();
 
   return (
-    <aside className="w-64 bg-white border-r border-slate-200 h-full flex flex-col">
-      <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-        <Link to="/" className="text-xl font-black text-foreground">
-          Admin Panel
+    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
+      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-5">
+        <Link to="/" className="flex flex-col gap-2 text-foreground">
+          <img src="/logo1.png" alt="Kapda Kraft" className="h-6 w-36 object-contain object-left" />
+          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">Store administration</span>
         </Link>
       </div>
 
@@ -46,6 +47,7 @@ export default function AdminSidebar() {
                     <Link
                       key={sub.name}
                       to={sub.path}
+                      aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-foreground text-white '
@@ -61,6 +63,7 @@ export default function AdminSidebar() {
             ) : (
               <Link
                 to={item.path}
+                aria-current={location.pathname === item.path ? 'page' : undefined}
                 className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                   location.pathname === item.path
                     ? 'bg-foreground text-white '

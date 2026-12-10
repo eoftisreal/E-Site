@@ -1,28 +1,26 @@
 import SEO from '@/components/SEO';
+import { Link } from 'react-router-dom';
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-4xl py-12 px-4 sm:px-6 lg:px-8">
-      <SEO title="About Us" description="Learn more about Kapda Kraft, our mission, and our commitment to quality, sustainability, and timeless fashion." />
-      <h1 className="text-4xl font-black mb-8 text-foreground">About Us</h1>
-      <div className="prose prose-slate max-w-none space-y-6 text-secondary-text leading-relaxed">
-        <p className="text-lg">
+    <div className="mx-auto max-w-4xl py-10 sm:py-16">
+      <SEO title="About Us" description="Learn more about Kapda Kraft and our curated collection of clothing and accessories." />
+      <p className="eyebrow mb-4">The story behind the store</p>
+      <h1 className="page-title mb-8 text-foreground">About Kapda Kraft</h1>
+      <div className="prose prose-lg max-w-3xl space-y-6 text-secondary-text prose-headings:text-foreground">
+        <p className="text-xl leading-8">
           Welcome to Kapda Kraft, where fashion meets elegance. We believe that what you wear is an extension of who you are, and our mission is to provide you with thoughtfully crafted apparel that empowers you to express your true self.
         </p>
         <p>
-          Founded on the principles of quality, sustainability, and timeless design, Kapda Kraft curates collections that blend contemporary trends with classic silhouettes. Every piece in our store is selected with care, ensuring that it meets our high standards for both style and durability.
+          Kapda Kraft brings together clothing and accessories for everyday wear, with styles chosen to make getting dressed feel personal and effortless.
         </p>
         <p>
-          Whether you're looking for the perfect everyday staple or a statement piece for a special occasion, our diverse range of clothing is designed to elevate your wardrobe and boost your confidence.
-        </p>
-        <h2 className="text-2xl font-bold mt-8 mb-4 text-foreground">Our Commitment</h2>
-        <p>
-          We are committed to ethical sourcing and sustainable practices. We work closely with our partners to ensure fair labor conditions and minimal environmental impact, because we believe that fashion should look good and do good.
-        </p>
-        <p>
-          Thank you for choosing Kapda Kraft. We are honored to be a part of your style journey.
+          Explore the collection and find pieces that feel right for your own style.
         </p>
       </div>
+      <Link to="/products" className="mt-8 inline-flex min-h-12 items-center bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-foreground/85">
+        Explore the collection
+      </Link>
     </div>
   );
 }

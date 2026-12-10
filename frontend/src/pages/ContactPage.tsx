@@ -1,45 +1,43 @@
 import SEO from '@/components/SEO';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-4xl py-12 px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl py-10 sm:py-16">
       <SEO title="Contact Us" description="Get in touch with Kapda Kraft for support, order inquiries, or general questions." />
-      <h1 className="text-4xl font-black mb-8 text-foreground">Contact Us</h1>
-      <div className="prose prose-slate max-w-none space-y-6 text-secondary-text leading-relaxed">
-        <p className="text-lg">
-          We'd love to hear from you! Whether you have a question about our products, need assistance with an order, or just want to share some feedback, please feel free to reach out.
-        </p>
+      <p className="eyebrow mb-4">We're here to help</p>
+      <h1 className="page-title mb-5 text-foreground">Get in touch</h1>
+      <p className="mb-10 max-w-2xl text-base leading-7 text-secondary-text">
+        Questions about a product, your order, or anything else? Reach out and our team will be happy to help.
+      </p>
 
-        <div className="bg-card border border-border p-6 rounded-lg mt-8 space-y-4 shadow-sm">
-          <div>
-            <h3 className="text-xl font-bold text-foreground mb-2">Email</h3>
-            <p>
-              <a href="mailto:thecoinrx@gmail.com" className="text-blue-600 hover:underline">
-                thecoinrx@gmail.com
-              </a>
-            </p>
+      <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
+          <div className="bg-background p-6 sm:p-8">
+            <p className="eyebrow mb-3">Email</p>
+            <a href="mailto:thecoinrx@gmail.com" className="inline-flex items-center gap-2 text-lg text-foreground hover:underline">
+              thecoinrx@gmail.com <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
 
-          <div>
-            <h3 className="text-xl font-bold text-foreground mb-2">Instagram</h3>
+          <div className="bg-background p-6 sm:p-8">
+            <p className="eyebrow mb-3">Instagram</p>
             <p>
               <a
                 href="https://instagram.com/kapdakraft01"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="inline-flex items-center gap-2 text-lg text-foreground hover:underline"
               >
-                @kapdakraft01
+                @kapdakraft01 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </p>
           </div>
 
-          <div>
-            <h3 className="text-xl font-bold text-foreground mb-2">Office Hours</h3>
-            <p>Mon - Sat : 10AM - 7PM</p>
-            <p>Sunday : Closed</p>
+          <div className="bg-background p-6 sm:p-8">
+            <p className="eyebrow mb-3">Office hours</p>
+            <p className="text-sm text-foreground">Monday–Saturday · 10 am–7 pm</p>
+            <p className="mt-1 text-sm text-secondary-text">Sunday · Closed</p>
           </div>
-        </div>
       </div>
     </div>
   );

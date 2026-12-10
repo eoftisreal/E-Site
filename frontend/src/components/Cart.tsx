@@ -1,7 +1,7 @@
 "use client";
 
 import { useCartStore } from "@/store/cart";
-import { X, Minus, Plus } from "lucide-react";
+import { X, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -20,15 +20,11 @@ export default function Cart() {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center rounded-lg border border-secondary-bg bg-white mt-8 mx-auto max-w-2xl">
-        <div className="w-20 h-20 mb-6 bg-secondary-bg rounded-full flex items-center justify-center">
-          <img
-            src="/icons/cart.png"
-            alt="Empty Cart"
-            className="h-10 w-10 object-contain opacity-50"
-          />
+      <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center justify-center border border-border bg-white px-6 py-16 text-center sm:px-12">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center border border-border text-secondary-text">
+          <ShoppingBag size={26} strokeWidth={1.4} aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-heading font-bold mb-2 text-foreground">
+        <h2 className="mb-2 text-3xl text-foreground">
           Your cart is empty
         </h2>
         <p className="text-sm text-secondary-text mb-8 max-w-sm">
@@ -37,7 +33,7 @@ export default function Cart() {
         </p>
         <button
           onClick={() => navigate("/products")}
-          className="bg-foreground text-white px-8 py-3 text-sm tracking-widest uppercase font-medium hover:bg-black transition-colors"
+          className="min-h-12 bg-foreground px-8 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-foreground/85"
         >
           Start Shopping
         </button>
@@ -46,8 +42,14 @@ export default function Cart() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 mt-8">
-      <h1 className="text-3xl font-black mb-8">Your Cart</h1>
+    <div className="mx-auto mt-8 max-w-5xl space-y-7">
+      <div className="flex items-end justify-between border-b border-border pb-5">
+        <div>
+          <p className="eyebrow mb-2">Your selection</p>
+          <h1 className="page-title">Your bag</h1>
+        </div>
+        <p className="text-sm text-secondary-text">{items.length} {items.length === 1 ? 'item' : 'items'}</p>
+      </div>
       <ul className="divide-y divide-border border-y border-border">
         {items.map((item) => {
           const availableStock = normalizeStockValue(item.availableStock);
@@ -58,8 +60,8 @@ export default function Cart() {
               : totalForProduct < availableStock;
 
           return (
-          <li key={`${item.productId}-${item.size || ''}-${item.color || ''}`} className="flex gap-6 py-6">
-            <div className="h-24 w-24 shrink-0 overflow-hidden bg-secondary-bg rounded border border-border flex items-center justify-center">
+          <li key={`${item.productId}-${item.size || ''}-${item.color || ''}`} className="flex gap-4 py-6 sm:gap-6">
+            <div className="h-28 w-24 shrink-0 overflow-hidden bg-secondary-bg sm:h-32 sm:w-28">
               {item.image || item.customImage ? (
                 <img
                   src={item.customImage || item.image}
@@ -74,7 +76,7 @@ export default function Cart() {
             <div className="flex flex-1 flex-col justify-between">
               <div className="flex justify-between">
                 <div>
-                  <h3 className="font-semibold text-lg">{item.title}</h3>
+                  <h3 className="font-medium text-base sm:text-lg">{item.title}</h3>
                   {(item.size || item.color) && (
                     <p className="mt-1 text-xs text-slate-500">
                       {item.size && `Size: ${item.size}`}

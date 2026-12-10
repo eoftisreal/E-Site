@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface FloatingInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
 }
 
 export function FloatingInput({ label, className = '', ...props }: FloatingInputProps) {
+  const generatedId = useId();
+  const id = props.id || generatedId;
+
   return (
     <div className={`relative w-full ${className}`}>
       <input
         {...props}
-        className="block px-3 pb-2 pt-5 w-full text-sm text-foreground bg-white rounded-md border border-[#D8D8D8] appearance-none focus:outline-none focus:ring-1 focus:ring-[#D4AF37] focus:border-[#D4AF37] peer h-[48px]"
+        id={id}
+        className="peer block h-12 w-full appearance-none rounded-sm border border-border bg-white px-3 pb-2 pt-5 text-sm text-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10"
         placeholder=" "
       />
-      <label className="absolute text-sm text-secondary-text duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-3 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none">
+      <label htmlFor={id} className="pointer-events-none absolute left-3 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform text-sm text-secondary-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-3 peer-focus:scale-75">
         {label}
       </label>
     </div>
@@ -25,11 +29,15 @@ interface FloatingSelectProps extends React.SelectHTMLAttributes<HTMLSelectEleme
 }
 
 export function FloatingSelect({ label, options, className = '', ...props }: FloatingSelectProps) {
+  const generatedId = useId();
+  const id = props.id || generatedId;
+
   return (
     <div className={`relative w-full ${className}`}>
       <select
         {...props}
-        className="block px-3 pb-2 pt-5 w-full text-sm text-foreground bg-white rounded-md border border-[#D8D8D8] appearance-none focus:outline-none focus:ring-1 focus:ring-[#D4AF37] focus:border-[#D4AF37] peer h-[48px]"
+        id={id}
+        className="peer block h-12 w-full appearance-none rounded-sm border border-border bg-white px-3 pb-2 pt-5 text-sm text-foreground focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10"
       >
         <option value="" disabled hidden></option>
         {options.map((opt) => (
@@ -38,7 +46,7 @@ export function FloatingSelect({ label, options, className = '', ...props }: Flo
           </option>
         ))}
       </select>
-      <label className="absolute text-sm text-secondary-text duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-3 peer-focus:scale-75 peer-focus:-translate-y-3 pointer-events-none">
+      <label htmlFor={id} className="pointer-events-none absolute left-3 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform text-sm text-secondary-text duration-300 peer-focus:-translate-y-3 peer-focus:scale-75">
         {label}
       </label>
       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-secondary-text">

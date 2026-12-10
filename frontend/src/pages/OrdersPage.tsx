@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getAuthToken } from '@/lib/storage';
+import SEO from '@/components/SEO';
 
 type OrderItem = {
   title: string;
@@ -63,33 +64,52 @@ export default function OrdersPage() {
   }, []);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-black">Orders</h1>
-      {message ? <p className="rounded-md bg-white p-4 border border-secondary-bg">{message}</p> : null}
-      <div className="space-y-3">
+    <div className="mx-auto max-w-5xl space-y-8">
+      <SEO title="Your Orders" description="Review and track your Kapda Kraft orders." />
+      <header className="border-b border-border pb-5">
+        <p className="eyebrow mb-3">Your account</p>
+        <h1 className="page-title">Your orders</h1>
+      </header>
+      {message ? (
+        <div className="border border-border bg-white p-5" role="status">
+          <p className="text-sm text-secondary-text">{message}</p>
+          {message === 'Login required to view orders.' && (
+            <Link to="/auth/login" className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.12em] text-foreground underline underline-offset-4">Sign in</Link>
+          )}
+        </div>
+      ) : null}
+      <div className="space-y-4">
         {orders.map((order) => (
-          <article key={order._id} className="rounded-md bg-white p-4 border border-secondary-bg">
-            <p className="font-bold">Order #{order._id.slice(-6)}</p>
-            <p className="text-sm text-slate-600">Status: {order.status}</p>
-            <p className="text-sm text-slate-600">Total: ₹{order.total}</p>
+          <article key={order._id} className="border border-border bg-white p-4 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+              <div>
+                <p className="eyebrow mb-1">Order</p>
+                <p className="font-medium">#{order._id.slice(-6)}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-medium capitalize text-foreground">{order.status.replace(/_/g, ' ')}</p>
+                <p className="mt-1 text-xs text-secondary-text">{new Date(order.createdAt).toLocaleDateString('en-GB')}</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm text-secondary-text">Order total <span className="ml-2 font-semibold text-foreground">₹{order.total}</span></p>
             {order.items && order.items.length > 0 && (
-              <div className="mt-3 mb-3 border-t border-slate-100 pt-2">
-                <p className="text-xs font-semibold text-slate-500 mb-2">Products:</p>
-                <div className="space-y-3">
+              <div className="mb-4 mt-4 border-t border-border pt-4">
+                <p className="eyebrow mb-3">Items</p>
+                <div className="space-y-4">
                   {order.items.map((item, idx) => {
                     const imageUrl = item.image || (typeof item.productId === 'object' && item.productId?.images?.[0]) || '';
                     return (
                       <div key={idx} className="flex items-center gap-3">
-                        <div className="flex gap-2 shrink-0 bg-white rounded border border-slate-200 p-1">
+                        <div className="flex shrink-0 gap-2">
                           {imageUrl && (
-                            <img src={imageUrl} alt={item.title} className="h-16 w-16 object-cover rounded" />
+                            <img src={imageUrl} alt={item.title} className="h-16 w-14 bg-secondary-bg object-cover" />
                           )}
                           {item.customImage && (
-                            <img src={item.customImage} alt="Custom upload" className="h-16 w-16 object-contain bg-slate-100 rounded border border-dashed border-slate-300" />
+                            <img src={item.customImage} alt="Custom upload" className="h-16 w-14 border border-dashed border-border bg-secondary-bg object-contain" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm text-slate-700 truncate">{item.title}</p>
+                          <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
                           {(item.size || item.color) && (
                             <p className="text-xs text-slate-500">
                               {item.size && `Size: ${item.size}`}
@@ -105,7 +125,7 @@ export default function OrdersPage() {
                 </div>
               </div>
             )}
-            <Link to={`/orders/${order._id}`} className="mt-2 inline-block rounded border px-3 py-1 text-sm">Track Order</Link>
+            <Link to={`/orders/${order._id}`} className="mt-2 inline-flex min-h-10 items-center border border-foreground px-4 text-xs font-semibold uppercase tracking-[0.1em] text-foreground hover:bg-foreground hover:text-white">View order</Link>
           </article>
         ))}
       </div>

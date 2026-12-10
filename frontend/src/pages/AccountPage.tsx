@@ -4,6 +4,8 @@ import { Product } from '@/lib/api';
 import { useWishlistStore } from '@/store/wishlist';
 import ProductGrid from '@/components/ProductGrid';
 import { getAuthToken } from '@/lib/storage';
+import SEO from '@/components/SEO';
+import toast from 'react-hot-toast';
 
 export default function AccountPage() {
   const { items: wishlistItems, fetchWishlist } = useWishlistStore();
@@ -11,6 +13,7 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
@@ -27,9 +30,13 @@ export default function AccountPage() {
   });
 
   const handleSaveProfile = async () => {
+    setIsSavingProfile(true);
     try {
       const token = getAuthToken();
-      if (!token) return;
+      if (!token) {
+        toast.error('Please sign in again before updating your profile.');
+        return;
+      }
 
       const res = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/auth/profile`, {
         method: 'PUT',
@@ -44,13 +51,16 @@ export default function AccountPage() {
         const updatedUser = await res.json();
         setUser(updatedUser);
         setIsEditingProfile(false);
+        toast.success('Your profile has been updated.');
       } else {
         const data = await res.json();
-        alert(`Failed to update profile: ${(data.error?.message || data.message) || 'Unknown error'}`);
+        toast.error(`Unable to update your profile: ${(data.error?.message || data.message) || 'Please try again.'}`);
       }
-    } catch (e) {
-      console.error('Failed to update profile', e);
-      alert('An error occurred while updating profile.');
+    } catch (error) {
+      console.error('Failed to update profile', error);
+      toast.error('Unable to reach the profile service. Please try again.');
+    } finally {
+      setIsSavingProfile(false);
     }
   };
 
@@ -137,27 +147,29 @@ export default function AccountPage() {
     };
   }, [wishlistItems]);
 
-  if (loading) return <div className="py-10 text-center">Loading account...</div>;
+  if (loading) return <div className="py-16 text-center text-sm text-secondary-text" role="status">Loading your account...</div>;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
+      <SEO title="Your Account" description="Manage your Kapda Kraft profile, orders, and wishlist." />
       <div className="flex justify-between items-end border-b border-border pb-4">
         <div>
-          <h1 className="text-3xl font-black uppercase tracking-wider">Your Account</h1>
+          <p className="eyebrow mb-2">Your details and saved pieces</p>
+          <h1 className="page-title">Your account</h1>
           {user && (
             <p className="text-secondary-text mt-2 text-sm">
-              Welcome back, {user.username}!
+              Welcome back, {user.name || user.username || 'there'}.
             </p>
           )}
         </div>
-        <Link to="/orders" className="text-sm border border-foreground bg-foreground text-white hover:bg-white hover:text-foreground px-4 py-2 transition-colors">
-          VIEW ALL ORDERS
+        <Link to="/orders" className="hidden min-h-11 items-center border border-foreground bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-white hover:text-foreground sm:inline-flex">
+          View all orders
         </Link>
       </div>
 
       <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-6">
-           <div className="border border-border p-6 bg-white">
+           <div className="border border-border bg-white p-5 sm:p-6">
                           <div className="flex justify-between items-center mb-4 border-b border-border pb-2">
                <h2 className="text-sm font-bold uppercase tracking-widest">Profile Details</h2>
                {!isEditingProfile && (
@@ -243,8 +255,8 @@ export default function AccountPage() {
                    </div>
 
                    <div className="flex space-x-3 pt-2">
-                     <button onClick={handleSaveProfile} className="flex-1 bg-foreground text-white py-2 text-xs uppercase tracking-wider hover:bg-black transition-colors">
-                       Save
+                     <button onClick={handleSaveProfile} disabled={isSavingProfile} className="flex-1 bg-foreground py-2 text-xs uppercase tracking-wider text-white hover:bg-foreground/85 disabled:opacity-50">
+                       {isSavingProfile ? 'Saving...' : 'Save'}
                      </button>
                      <button onClick={() => {
                         setIsEditingProfile(false);
@@ -287,7 +299,7 @@ export default function AccountPage() {
            </div>
 
            {user && (
-             <div className="border border-border p-6 bg-white">
+             <div className="border border-border bg-white p-5 sm:p-6">
                <h2 className="text-sm font-bold uppercase tracking-widest mb-4 border-b border-border pb-2">Recent Orders</h2>
                {orders.length === 0 ? (
                  <p className="text-sm text-secondary-text">No orders found.</p>
@@ -307,13 +319,16 @@ export default function AccountPage() {
         </div>
 
         <div className="md:col-span-2 space-y-6" id="wishlist">
-          <div className="border border-border p-6 bg-white">
+          <div className="border border-border bg-white p-5 sm:p-6">
             <div className="flex justify-between items-center mb-6 border-b border-border pb-2">
                <h2 className="text-sm font-bold uppercase tracking-widest">My Wishlist ({products.length})</h2>
             </div>
 
             {products.length === 0 ? (
-               <p className="text-secondary-text text-sm py-4">Your wishlist is currently empty. Start saving items you love!</p>
+               <div className="py-8 text-center">
+                 <p className="text-sm text-secondary-text">Your wishlist is empty. Save pieces you love to find them here.</p>
+                 <Link to="/products" className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.1em] text-foreground underline underline-offset-4">Explore the collection</Link>
+               </div>
             ) : (
                <ProductGrid products={products} />
             )}

@@ -27,10 +27,10 @@ export default function BuyNowButton({ product, customImage, size, color, classN
           if (isUnavailable) return;
           setIsDrawerOpen(true);
         }}
-        className={`inline-block rounded-full px-6 py-3 font-semibold ${
+        className={`inline-flex min-h-12 items-center justify-center border px-6 text-xs font-semibold uppercase tracking-[0.12em] ${
           isUnavailable
-            ? 'bg-slate-200 text-slate-400 opacity-40 cursor-not-allowed'
-            : 'bg-foreground text-background hover:bg-black transition-colors'
+            ? 'cursor-not-allowed border-border bg-secondary-bg text-secondary-text opacity-60'
+            : 'border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-white'
         } ${className}`}
       >
         Buy Now

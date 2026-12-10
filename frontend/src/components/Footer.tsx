@@ -1,55 +1,51 @@
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="mt-16 bg-secondary-bg text-secondary-text border-t border-border">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="mt-20 border-t border-border bg-secondary-bg text-secondary-text">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:grid md:grid-cols-4 md:gap-12 lg:px-8">
         <div className="space-y-4">
           <img
-            src="https://pub-8c7eefa9a8044a569bef9e3d0b743d59.r2.dev/web%20logo.png"
+            src="/logo1.png"
             alt="Kapda Kraft"
-            className="h-24 md:h-32 object-contain mix-blend-multiply opacity-80"
+            className="h-8 w-44 object-contain object-left"
           />
-          <p className="text-sm">
-            Curated collections designed for the modern aesthetic. Redefining minimal luxury.
+          <p className="max-w-xs text-sm leading-6">
+            Clothing for everyday life, thoughtfully selected by Kapda Kraft.
           </p>
         </div>
 
-        <div>
-          <h4 className="font-heading font-bold text-foreground text-lg mb-4">Shop</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/products" className="hover:text-foreground transition-colors">All Products</Link></li>
-            <li><Link to="/products?tag=Collections" className="hover:text-foreground transition-colors">Collections</Link></li>
-            <li><Link to="/products?tag=New Arrivals" className="hover:text-foreground transition-colors">New Arrivals</Link></li>
+        <div className="mt-10 md:mt-0">
+          <h2 className="eyebrow mb-4 text-foreground">Shop</h2>
+          <ul className="space-y-3 text-sm">
+            <li><Link to="/products" className="hover:text-foreground">All products</Link></li>
+            <li><Link to="/products?tag=Collections" className="hover:text-foreground">Collections</Link></li>
           </ul>
         </div>
 
-        <div>
-          <h4 className="font-heading font-bold text-foreground text-lg mb-4">Support</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact Us</Link></li>
-            <li><Link to="/shipping" className="hover:text-foreground transition-colors">Shipping & Returns</Link></li>
-            <li><Link to="/faq" className="hover:text-foreground transition-colors">FAQ</Link></li>
+        <div className="mt-9 md:mt-0">
+          <h2 className="eyebrow mb-4 text-foreground">Support</h2>
+          <ul className="space-y-3 text-sm">
+            <li><Link to="/contact" className="hover:text-foreground">Contact us</Link></li>
+            <li><Link to="/shipping" className="hover:text-foreground">Delivery information</Link></li>
+            <li><Link to="/faq" className="hover:text-foreground">FAQs</Link></li>
           </ul>
         </div>
 
-        <div>
-          <h4 className="font-heading font-bold text-foreground text-lg mb-4">Newsletter</h4>
-          <p className="text-sm mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
-          <form className="flex border border-border rounded-md overflow-hidden" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Enter your email" className="w-full px-4 py-2 bg-white outline-none text-sm text-foreground" />
-            <button type="submit" className="bg-foreground text-white px-4 py-2 text-xs tracking-widest uppercase font-medium hover:bg-black transition-colors">
-              Subscribe
-            </button>
-          </form>
+        <div className="mt-9 md:mt-0">
+          <h2 className="eyebrow mb-4 text-foreground">We're here to help</h2>
+          <p className="max-w-xs text-sm leading-6">Have a question about a piece or an order? Get in touch with our team.</p>
+          <Link to="/contact" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:gap-3">
+            Contact us <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
-      <div className="border-t border-border px-4 md:px-8 py-6 flex flex-col md:flex-row justify-between items-center text-xs">
+      <div className="flex flex-col gap-3 border-t border-border px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p>© {new Date().getFullYear()} Kapda Kraft. All rights reserved.</p>
-        <div className="flex gap-4 mt-4 md:mt-0">
-          <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-          <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
+        <div className="flex gap-5">
+          <Link to="/privacy" className="hover:text-foreground">Privacy policy</Link>
         </div>
       </div>
     </footer>

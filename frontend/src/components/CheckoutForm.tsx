@@ -359,27 +359,34 @@ export default function CheckoutForm() {
   }
 
   return (
-    <div className="space-y-9">
-      <h1 className="text-3xl font-black">Checkout</h1>
+    <div className="mx-auto max-w-4xl space-y-8 md:space-y-9">
+      <header>
+        <p className="eyebrow mb-3">Almost yours</p>
+        <h1 className="page-title">Checkout</h1>
+      </header>
 
       {!isLoggedIn && (
-        <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-md p-3 text-sm mb-4">
-          <strong>Authentication Required:</strong> Please <a href="/auth/login" className="underline font-semibold">log in</a> or <a href="/auth/signup" className="underline font-semibold">create an account</a> to place an order.
+        <div className="border border-border bg-white p-4 text-sm leading-6 text-secondary-text">
+          <strong className="font-semibold text-foreground">Sign in to place your order.</strong>{' '}
+          Please <a href="/auth/login" className="font-medium text-foreground underline underline-offset-4">log in</a> or <a href="/auth/signup" className="font-medium text-foreground underline underline-offset-4">create an account</a> to continue.
         </div>
       )}
 
-      <div className="flex gap-2">
+      <ol aria-label="Checkout progress" className="grid grid-cols-3 border-y border-border py-3">
         {steps.map((name, index) => (
-          <div key={name} className={`rounded-full px-4 py-2 text-sm font-semibold ${index <= step ? 'bg-foreground hover:bg-black text-white' : 'bg-slate-200 text-slate-700'}`}>
-            {index + 1}. {name}
-          </div>
+          <li key={name} aria-current={index === step ? 'step' : undefined} className={`flex items-center gap-2 text-xs font-medium uppercase tracking-[0.1em] ${index === step ? 'text-foreground' : index < step ? 'text-secondary-text' : 'text-secondary-text/60'}`}>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center border text-[10px] ${index === step ? 'border-foreground bg-foreground text-white' : 'border-border'}`}>
+              {index + 1}
+            </span>
+            <span className="hidden sm:inline">{name}</span>
+          </li>
         ))}
-      </div>
-      <section className="rounded-xl bg-white p-8 border border-border/40 shadow-sm">
+      </ol>
+      <section className="border border-border bg-white p-5 sm:p-8">
         {step === 0 ? (
           <div className="space-y-9">
             <div>
-              <h2 className="text-lg font-semibold font-sans mb-3">Personal Details</h2>
+              <h2 className="mb-3 font-sans text-lg font-semibold">Personal details</h2>
               <div className="grid gap-y-5 gap-x-4 sm:grid-cols-2">
                 <FloatingInput label="Full Name" value={formData.name} onChange={e => handleChange('name', e.target.value)} className="sm:col-span-2" />
                 <FloatingSelect label="Code" options={['+91', '+1', '+44', '+61', '+81', '+971']} value={formData.countryCode} onChange={e => handleChange('countryCode', e.target.value)} className="sm:col-span-1" />
@@ -387,7 +394,7 @@ export default function CheckoutForm() {
               </div>
             </div>
             <div className="border-t border-border/50 pt-4">
-              <h2 className="text-lg font-semibold font-sans mb-3">Shipping Address</h2>
+              <h2 className="mb-3 font-sans text-lg font-semibold">Shipping address</h2>
               <div className="grid gap-y-5 gap-x-4 sm:grid-cols-2">
                 <FloatingInput label="Address line 1" value={formData.line1} onChange={e => handleChange('line1', e.target.value)} className="sm:col-span-2" />
                 <FloatingInput label="Address line 2 (Optional)" value={formData.line2} onChange={e => handleChange('line2', e.target.value)} className="sm:col-span-2" />
@@ -401,7 +408,7 @@ export default function CheckoutForm() {
         ) : null}
         {step === 1 ? (
           <div className="space-y-9">
-            <div className="bg-slate-50 p-4 rounded-md border border-slate-200">
+            <div className="border border-border bg-background p-4 sm:p-6">
               <h2 className="text-lg font-semibold text-foreground font-sans mb-3">Order Summary</h2>
               <div className="space-y-3 mb-6">
                 {items.map((item) => (
@@ -550,8 +557,8 @@ export default function CheckoutForm() {
         ) : null}
       </section>
       <div className="flex gap-3">
-        <button disabled={step === 0} onClick={() => setStep((current) => current - 1)} className="rounded border px-5 py-2 disabled:opacity-50">Back</button>
-        <button disabled={(!isLoggedIn && step === 0) || isPlacingOrder} onClick={handleNext} className="rounded bg-foreground hover:bg-black px-5 py-2 font-semibold text-white disabled:opacity-50">{step === steps.length - 1 ? (isPlacingOrder ? 'Placing Order...' : 'Place Order') : 'Next'}</button>
+        <button disabled={step === 0} onClick={() => setStep((current) => current - 1)} className="min-h-12 border border-border px-6 text-xs font-semibold uppercase tracking-[0.12em] disabled:opacity-50">Back</button>
+        <button disabled={(!isLoggedIn && step === 0) || isPlacingOrder} onClick={handleNext} className="min-h-12 bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-foreground/85 disabled:opacity-50">{step === steps.length - 1 ? (isPlacingOrder ? 'Placing order...' : 'Place order') : 'Next'}</button>
       </div>
       {message ? <p className="rounded-md bg-red-50 text-red-600 p-3 text-sm border border-red-200">{message}</p> : null}
       {blockedOrderId ? (
