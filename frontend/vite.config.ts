@@ -124,6 +124,7 @@ export default defineConfig(({ mode }) => {
           'ui-markdown': ['react-markdown', 'remark-gfm', 'rehype-raw'],
 
           // Heavy libraries
+          'lib-three': ['three'],
           'lib-excel': ['write-excel-file/browser'],
           'lib-canvas': ['html2canvas'],
           'lib-editor': ['react-quill-new'],
