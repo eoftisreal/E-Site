@@ -130,7 +130,7 @@ export default function Home() {
       />
       {/* Hero Section */}
       <section
-        className="relative flex min-h-[440px] w-full items-end overflow-hidden bg-secondary-bg sm:min-h-[500px] md:min-h-[600px]"
+        className={`relative w-full overflow-hidden bg-secondary-bg ${hasBanners ? '' : 'flex min-h-[440px] items-end sm:min-h-[500px] md:min-h-[600px]'}`}
         onMouseEnter={() => isInteracting.current = true}
         onMouseLeave={() => isInteracting.current = false}
         onTouchStart={() => isInteracting.current = true}
@@ -143,12 +143,20 @@ export default function Home() {
           <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="absolute inset-0 z-0 flex w-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain scrollbar-hide"
+            className="flex w-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain scrollbar-hide"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {loopBanners.map((url, idx) => (
-              <div key={idx} className="relative h-full w-full min-w-full shrink-0 snap-center snap-always">
-                <img src={url} alt={`Hero Banner ${idx + 1}`} className="w-full h-full object-cover object-center" loading={idx === 0 ? "eager" : "lazy"} fetchPriority={idx === 0 ? "high" : "auto"} />
+              <div key={idx} className="w-full min-w-full shrink-0 snap-center snap-always">
+                <Link to="/products" aria-label="Shop the collection" className="block">
+                  <img
+                    src={url}
+                    alt=""
+                    className="block h-auto w-full object-contain"
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
+                  />
+                </Link>
               </div>
             ))}
           </div>
@@ -162,28 +170,28 @@ export default function Home() {
           />
         )}
 
-        <div className={`absolute inset-0 z-[1] ${hasBanners ? 'bg-gradient-to-t from-black/65 via-black/10 to-black/5' : 'bg-gradient-to-t from-black/5 to-transparent'}`} />
-        <div className={`relative z-10 w-full px-6 pb-10 sm:px-10 sm:pb-12 md:px-16 md:pb-16 ${hasBanners ? 'text-white' : 'text-foreground'}`}>
-          <div className="max-w-2xl">
-            <p className={`eyebrow mb-4 ${hasBanners ? 'text-white/85' : ''}`}>Kapda Kraft · The collection</p>
-            <h1 className="mb-4 max-w-xl text-4xl leading-[1.02] sm:text-5xl md:text-7xl">
-              Everyday pieces,<br className="hidden sm:block" /> thoughtfully chosen.
-            </h1>
-            <p className={`mb-7 max-w-md text-sm leading-6 sm:text-base ${hasBanners ? 'text-white/85' : 'text-secondary-text'}`}>
-              Find the pieces that feel like you, made for the moments that make up every day.
-            </p>
-            <Link
-              to="/products"
-              className={`pointer-events-auto inline-flex min-h-12 items-center justify-center px-6 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
-                hasBanners
-                  ? 'border border-white bg-white text-foreground hover:bg-transparent hover:text-white'
-                  : 'bg-foreground text-white hover:bg-foreground/85'
-              }`}
-            >
-              Shop the collection
-            </Link>
-          </div>
-        </div>
+        {!hasBanners && (
+          <>
+            <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/5 to-transparent" />
+            <div className="relative z-10 w-full px-6 pb-10 text-foreground sm:px-10 sm:pb-12 md:px-16 md:pb-16">
+              <div className="max-w-2xl">
+                <p className="eyebrow mb-4">Kapda Kraft · The collection</p>
+                <h1 className="mb-4 max-w-xl text-4xl leading-[1.02] sm:text-5xl md:text-7xl">
+                  Everyday pieces,<br className="hidden sm:block" /> thoughtfully chosen.
+                </h1>
+                <p className="mb-7 max-w-md text-sm leading-6 text-secondary-text sm:text-base">
+                  Find the pieces that feel like you, made for the moments that make up every day.
+                </p>
+                <Link
+                  to="/products"
+                  className="pointer-events-auto inline-flex min-h-12 items-center justify-center bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-foreground/85"
+                >
+                  Shop the collection
+                </Link>
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
       {/* Category Grid Section */}
