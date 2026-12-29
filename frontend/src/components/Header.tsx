@@ -84,6 +84,23 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="overflow-hidden border-b border-white/10 bg-foreground text-background">
+        <p className="sr-only">New Year Sale</p>
+        <div
+          aria-hidden="true"
+          className="flex w-max animate-marquee hover:[animation-play-state:paused]"
+        >
+          {[0, 1].map((group) => (
+            <div key={group} className="flex min-w-full shrink-0 items-center justify-around gap-8 px-4 py-2">
+              {[0, 1, 2].map((item) => (
+                <span key={item} className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em]">
+                  New Year Sale
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-[4.75rem] gap-2 sm:gap-4">
 
