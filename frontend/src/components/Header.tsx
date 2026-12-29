@@ -92,7 +92,7 @@ export default function Header() {
         >
           {[0, 1].map((group) => (
             <div key={group} className="flex min-w-full shrink-0 items-center justify-around gap-8 px-4 py-2">
-              {[0, 1, 2].map((item) => (
+              {[0, 1, 2, 3, 4].map((item) => (
                 <span key={item} className="font-heading whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.2em]">
                   New Year Sale
                 </span>
